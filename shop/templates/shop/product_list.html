@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">Products{% if category %} • {{ category.name }}{% endif %}</h1>
+  </div>
+
+  <div class="mb-3">
+    <a class="btn btn-sm {% if not category %}btn-primary{% else %}btn-outline-primary{% endif %}"
+       href="{% url 'shop:product_list_all' %}">
+      All
+    </a>
+    {% for c in categories %}
+      <a class="btn btn-sm {% if category and category.id == c.id %}btn-primary{% else %}btn-outline-primary{% endif %}"
+         href="{% url 'shop:product_list_by_category' c.slug %}">
+        {{ c.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3">
+    {% for p in products %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title mb-1">
+              <a class="text-decoration-none" href="{% url 'shop:product_detail' p.slug %}">{{ p.name }}</a>
+            </h5>
+            {% if p.description %}
+              <p class="text-muted small mb-2">
+                {{ p.description|truncatechars:90 }}
+              </p>
+            {% endif %}
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">{{ p.price }}</span>
+              {% if p.stock > 0 %}
+                <span class="badge text-bg-success">In stock</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Out of stock</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="card-footer bg-white border-0">
+            <a class="btn btn-sm btn-outline-dark" href="{% url 'shop:product_detail' p.slug %}">View</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted">No products found.</p>
+    {% endfor %}
+  </div>
+{% endblock %}
